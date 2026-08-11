@@ -1,6 +1,6 @@
 <!-- ==========================================
 // FILE: app/Views/kaldik/export.php
-// FUNGSI: Halaman khusus cetak PDF (Print-Ready)
+// FUNGSI: Halaman khusus cetak PDF (Print-Ready) Pro UI
 // ========================================== -->
 <!DOCTYPE html>
 <html lang="id">
@@ -8,42 +8,50 @@
     <meta charset="UTF-8">
     <title>Cetak Kalender Pendidikan</title>
     <style>
-        /* Gaya Dasar Dokumen */
         body { margin: 0; font-family: 'Times New Roman', Times, serif; color: #000; background: #fff; font-size: 12px; }
-        .container { width: 100%; padding: 20px; box-sizing: border-box; }
+        .container { width: 100%; padding: 15px 25px; box-sizing: border-box; }
         
-        /* Kop Surat Sederhana */
-        .kop-surat { text-align: center; border-bottom: 3px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
-        .kop-surat h2, .kop-surat h3, .kop-surat p { margin: 2px 0; }
+        /* Kop Surat Proporsional */
+        .kop-surat-table { width: 100%; border-bottom: 4px solid #000; padding-bottom: 10px; margin-bottom: 15px; text-align: center; }
+        .kop-surat-table td { vertical-align: middle; }
+        .kop-surat-table h2, .kop-surat-table h3, .kop-surat-table p { margin: 2px 0; }
+        .logo-img { max-width: 80px; max-height: 80px; object-fit: contain; }
         
-        /* Grid Kalender */
-        .calendar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
-        .month-box { border: 1px solid #000; page-break-inside: avoid; }
-        .month-header { background-color: #f0f0f0; text-align: center; padding: 4px; font-weight: bold; font-size: 12px; border-bottom: 1px solid #000; text-transform: uppercase; }
+        .judul-kalender { text-align: center; margin-bottom: 15px; }
+        .judul-kalender h3 { margin: 0; font-size: 16px; }
+        .judul-kalender h4 { margin: 2px 0 0 0; font-size: 14px; font-weight: normal; text-transform: uppercase; }
+
+        /* Grid 4 Kolom */
+        .calendar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 15px; }
+        .month-box { border: 2px solid #000; page-break-inside: avoid; }
+        .month-header { background-color: #f0f0f0; text-align: center; padding: 4px; font-weight: bold; font-size: 11px; border-bottom: 2px solid #000; text-transform: uppercase; }
         .month-table { width: 100%; border-collapse: collapse; text-align: center; }
-        .month-table th { padding: 4px 0; border: 1px solid #000; font-size: 10px; }
-        .month-table td { padding: 4px 0; border: 1px solid #000; height: 15px; font-size: 11px; }
-        .month-table th:last-child, .month-table td:last-child { color: red; } /* Hari Minggu */
+        .month-table th { padding: 3px 0; border: 1px solid #000; font-size: 10px; background-color: #f9f9f9;}
+        .month-table td { padding: 3px 0; border: 1px solid #000; height: 16px; font-size: 11px; font-weight: bold;}
+        .month-table th:last-child, .month-table td:last-child { color: red; } 
         
-        .event-highlight { color: white !important; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .event-highlight { color: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
-        /* Rekapitulasi & Tanda Tangan */
-        .bottom-section { display: flex; justify-content: space-between; margin-top: 20px; page-break-inside: avoid; }
-        .rekap-box { width: 60%; border: 1px solid #000; padding: 10px; }
-        .signature-box { width: 30%; text-align: right; padding-top: 20px; }
-        
-        table.rekap-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+        /* Bagian Bawah */
+        .bottom-section { display: flex; justify-content: space-between; margin-top: 15px; page-break-inside: avoid; align-items: flex-start; }
+        .rekap-box { width: 55%; border: 2px solid #000; padding: 8px; }
+        table.rekap-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 5px;}
         table.rekap-table th, table.rekap-table td { border: 1px solid #000; padding: 4px; text-align: center; }
+        table.rekap-table th { background-color: #f0f0f0; }
 
-        /* Tombol Aksi (Hanya terlihat di layar) */
-        .action-buttons { text-align: center; margin: 20px 0; }
-        .btn-print { background: #27ae60; color: white; border: none; padding: 10px 20px; font-size: 14px; cursor: pointer; border-radius: 5px; }
-        .btn-back { background: #7f8c8d; color: white; text-decoration: none; padding: 10px 20px; font-size: 14px; border-radius: 5px; margin-left: 10px; }
+        /* Tanda Tangan & Stempel */
+        .signature-box { width: 40%; text-align: center; position: relative; font-size: 12px; }
+        .stempel-img { position: absolute; left: 15px; top: 35px; max-height: 80px; opacity: 0.85; z-index: 1; }
+        .ttd-img { position: absolute; right: 50px; top: 25px; max-height: 70px; z-index: 2; }
+        .nama-kepsek { font-weight: bold; text-decoration: underline; position: relative; z-index: 10; margin-bottom: 0; margin-top: 60px; }
 
-        /* Pengaturan Khusus Saat Dicetak (Ctrl+P) */
+        .action-buttons { text-align: center; margin: 15px 0; }
+        .btn-print { background: #27ae60; color: white; border: none; padding: 10px 20px; font-size: 14px; cursor: pointer; border-radius: 5px; font-family: sans-serif;}
+        .btn-back { background: #7f8c8d; color: white; text-decoration: none; padding: 10px 20px; font-size: 14px; border-radius: 5px; margin-left: 10px; font-family: sans-serif;}
+
         @media print {
-            @page { size: A4 landscape; margin: 10mm; }
-            .action-buttons { display: none; } /* Sembunyikan tombol saat dicetak */
+            @page { size: F4 landscape; margin: 8mm; }
+            .action-buttons { display: none; }
             body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
     </style>
@@ -51,22 +59,48 @@
 <body>
 
     <div class="action-buttons">
-        <button class="btn-print" onclick="window.print()">🖨️ Cetak / Simpan sebagai PDF</button>
+        <button class="btn-print" onclick="window.print()">🖨️ Cetak Dokumen / Save as PDF</button>
         <a href="?page=kaldik" class="btn-back">⬅ Kembali ke Dashboard</a>
     </div>
 
     <div class="container">
-        <!-- Area Kop Surat -->
-        <div class="kop-surat">
-            <h3>PEMERINTAH PROVINSI JAWA BARAT</h3>
-            <h2>SMK TARUNA KARYA MANDIRI</h2>
-            <p>Tahun Pelajaran 2026/2027</p>
+        <!-- Kop Surat -->
+        <table class="kop-surat-table">
+            <tr>
+                <td width="15%" style="text-align: left;">
+                    <?php if(!empty($pengaturan['logo_kiri'])): ?>
+                        <img src="uploads/<?= $pengaturan['logo_kiri'] ?>" class="logo-img">
+                    <?php endif; ?>
+                </td>
+                <td width="70%">
+                    <h3 style="font-size: 14px;"><?= htmlspecialchars($pengaturan['kop_1'] ?? '') ?></h3>
+                    <h2 style="font-size: 16px;"><?= htmlspecialchars($pengaturan['kop_2'] ?? '') ?></h2>
+                    <h2 style="font-size: 20px;"><?= htmlspecialchars($pengaturan['kop_3'] ?? '') ?></h2>
+                    <p style="font-size: 11px; margin-top: 3px;"><?= htmlspecialchars($pengaturan['kop_4'] ?? '') ?></p>
+                </td>
+                <td width="15%" style="text-align: right;">
+                    <?php if(!empty($pengaturan['logo_kanan'])): ?>
+                        <img src="uploads/<?= $pengaturan['logo_kanan'] ?>" class="logo-img">
+                    <?php endif; ?>
+                </td>
+            </tr>
+        </table>
+
+        <!-- Judul -->
+        <div class="judul-kalender">
+            <h3>KALENDER PENDIDIKAN</h3>
+            <h4>
+                <?= htmlspecialchars($pengaturan['label_tahun'] ?? 'TAHUN PELAJARAN') ?> 
+                <?= htmlspecialchars($pengaturan['tahun_angka'] ?? '') ?>
+            </h4>
         </div>
 
-        <!-- Area Kalender 12 Bulan -->
+        <!-- Kalender 4 Kolom -->
         <div class="calendar-grid">
             <?php
-            $tahun_mulai = 2026; 
+            $tahun_input = $pengaturan['tahun_angka'] ?? date('Y');
+            $tahun_mulai = (int) substr($tahun_input, 0, 4); 
+
             $bulan_akademik = [
                 ['bln' => 7, 'thn' => $tahun_mulai, 'nama' => 'Juli'], ['bln' => 8, 'thn' => $tahun_mulai, 'nama' => 'Agustus'],
                 ['bln' => 9, 'thn' => $tahun_mulai, 'nama' => 'September'], ['bln' => 10, 'thn' => $tahun_mulai, 'nama' => 'Oktober'],
@@ -105,13 +139,12 @@
             ?>
         </div>
 
-        <!-- Area Rekapitulasi & Tanda Tangan -->
         <div class="bottom-section">
             <div class="rekap-box">
-                <div style="font-weight: bold; margin-bottom: 5px; text-align: center;">REKAPITULASI MINGGU DAN HARI EFEKTIF</div>
+                <div style="font-weight: bold; margin-bottom: 5px; text-align: center; font-size: 11px;">REKAPITULASI MINGGU DAN HARI EFEKTIF</div>
                 <table class="rekap-table">
                     <tr>
-                        <th width="33%">Semester</th>
+                        <th width="34%">Semester</th>
                         <th width="33%">Total Minggu Efektif (ME)</th>
                         <th width="33%">Total Hari Efektif (HE)</th>
                     </tr>
@@ -132,7 +165,7 @@
                         <td><?= $me_2 ?> Minggu</td>
                         <td><?= $he_2 ?> Hari</td>
                     </tr>
-                    <tr style="font-weight: bold; background-color: #f0f0f0;">
+                    <tr style="font-weight: bold;">
                         <td>TOTAL</td>
                         <td><?= $me_1 + $me_2 ?> Minggu</td>
                         <td><?= $he_1 + $he_2 ?> Hari</td>
@@ -141,16 +174,28 @@
             </div>
 
             <div class="signature-box">
-                <p>Karawang, <?= date('d F Y') ?></p>
-                <p style="margin-bottom: 60px;">Kepala Sekolah,</p>
-                <p style="font-weight: bold; margin-bottom: 0;">___________________________</p>
-                <p style="margin-top: 5px;">NIP. -</p>
+                <?php
+                    $tanggal = $pengaturan['tanggal_dokumen'] ?? date('Y-m-d');
+                    $bulan_indo = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+                    $tgl_pecah = explode('-', $tanggal);
+                    $tgl_terbit = $tgl_pecah[2] . ' ' . $bulan_indo[(int)$tgl_pecah[1] - 1] . ' ' . $tgl_pecah[0];
+                ?>
+                <p style="margin:0 0 5px 0;"><?= htmlspecialchars($pengaturan['tempat_terbit'] ?? 'Karawang') ?>, <?= $tgl_terbit ?></p>
+                <p style="margin:0;"><?= htmlspecialchars($pengaturan['kepsek_jabatan'] ?? 'Kepala Sekolah') ?>,</p>
+                
+                <?php if(!empty($pengaturan['stempel'])): ?>
+                    <img src="uploads/<?= $pengaturan['stempel'] ?>" class="stempel-img">
+                <?php endif; ?>
+                <?php if(!empty($pengaturan['ttd'])): ?>
+                    <img src="uploads/<?= $pengaturan['ttd'] ?>" class="ttd-img">
+                <?php endif; ?>
+
+                <p class="nama-kepsek"><?= htmlspecialchars($pengaturan['kepsek_nama'] ?? 'Nama Kepala Sekolah') ?></p>
+                <p style="margin-top: 3px; position: relative; z-index: 10;">
+                    <?= htmlspecialchars($pengaturan['tipe_identitas'] ?? 'NIP') ?>. <?= htmlspecialchars($pengaturan['nomor_identitas'] ?? '-') ?>
+                </p>
             </div>
         </div>
     </div>
-
-    <!-- Script untuk memicu cetak otomatis saat halaman dimuat (Opsional) -->
-    <!-- <script> window.onload = function() { window.print(); } </script> -->
-
 </body>
 </html>
